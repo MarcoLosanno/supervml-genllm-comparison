@@ -1,0 +1,19 @@
+# Virtual environment
+venv/
+.venv/
+
+# Analyses not reported in the paper
+data/input/*_case_study.csv
+data/output/test_diversity-incremental_results/
+data/wip/*_datasets_train-diversity-incremental/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# OS
+.DS_Store
