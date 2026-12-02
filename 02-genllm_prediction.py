@@ -25,8 +25,8 @@ models = ["gpt-4o", "gpt-4o-mini", "meta-llama/Llama-3.1-8B-Instruct"]
 # Define prompting strategies ("zero_shot", "few_shot", "cot", "rule_based", "self_consistency", "tot", "rot")
 prompting_strategies = {"zero_shot": masclans_zero_shot, "few_shot": masclans_few_shot}
 
-# Set OpenAI API key (Vito)
-openai_api_key = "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"
+# Set OpenAI API key
+openai_api_key = " "
 
 # OpenAI client
 client = OpenAI(api_key=openai_api_key)
