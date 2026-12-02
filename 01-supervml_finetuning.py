@@ -1,3 +1,4 @@
+
 import os
 import pandas as pd
 import numpy as np
@@ -20,17 +21,18 @@ import shutil
 # Configuration setup -----------------------------------------------------
 
 # Initialize folder containing train/val splits
-dataset_folder = "data/wip/harrison_datasets_train-diversity-groups"   
+dataset_folder = "data/wip/harrison_datasets_train-diversity-groups"
 
 # Define test set file
-test_file = "data/input/harrison_test.csv"                      
+test_file = "data/input/harrison_test.csv"
 
 # Define supervised HuggingFace model to fine-tune (allenai/longformer-base-4096, google/bigbird-roberta-base, google/bigbird-roberta-large)
-model_name = "google/bigbird-roberta-base"          
+model_name = "google/bigbird-roberta-base"
 
-# HuggingFace Hub configuration
-hf_token = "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"
-hf_username = "MarcoLosanno"
+# HuggingFace Hub configuration (optional)
+push_to_hub = False
+hf_token = os.getenv("HF_TOKEN")
+hf_username = os.getenv("HF_USERNAME")
 
 # Define Training hyperparameters
 batch_size = 2
@@ -44,14 +46,19 @@ early_stopping = True
 early_stopping_patience = 10
 
 # Define final test results file
-output_file = "data/output/test_diversity-groups_results/harrison_test_diversity-groups_results_bigbird-base.xlsx" 
+output_file = "data/output/test_diversity-groups_results/harrison_test_diversity-groups_results_bigbird-base.xlsx"
 
 # Specify a single data file split for training or None to train on all splits in the folder
 single_split = None   # e.g., "split1_train.csv" or None for all the splits in the folder
 custom_model_name = None  # Name to save the model if single_split is specified (e.g., "bert_patents_split1")
 
-# Login to HuggingFace Hub
-login(token=hf_token)
+# Login to HuggingFace Hub (if enabled)
+if push_to_hub:
+    if not hf_token or not hf_username:
+        raise ValueError(
+            "HF_TOKEN and HF_USERNAME must be set to push models to Hugging Face."
+        )
+    login(token=hf_token)
 
 # Initilize device (GPU if available, otherwise CPU)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -65,7 +72,7 @@ data_collator = DataCollatorWithPadding(tokenizer=tokenizer)
 
 # Define tokenization function
 def tokenize_function(example):
-    return tokenizer(example["text"], truncation=True, max_length= 1024)
+    return tokenizer(example["text"], truncation=True, max_length=1024)
 
 
 # Test dataset preparation -----------------------------------------------------
@@ -140,9 +147,11 @@ for train_file in train_files:
     # Evaluate every 10% of training data
     eval_steps = max(1, ceil(len(train_dataset) * 0.1 / batch_size))
 
-    # Define the Hub repo name for this split
+    # Define the model name for this split
     split_label = custom_model_name if single_split is not None else train_file.replace("_train.csv", "")
-    hub_repo_name = f"{hf_username}/{split_label}"
+
+    if push_to_hub:
+        hub_repo_name = f"{hf_username}/{split_label}"
 
     # Define training arguments
     training_args = TrainingArguments(
@@ -191,20 +200,23 @@ for train_file in train_files:
     # Train the model
     trainer.train()
 
-    # Save the model locally and push to HuggingFace Hub if single_split is specified
+    # Save the model locally and optionally push to HuggingFace Hub
     if single_split is not None:
         model_save_path = os.path.join("models", split_label)
- 
+
         # Save best model locally
         print(f"Best checkpoint: {trainer.state.best_model_checkpoint} (eval_loss: {trainer.state.best_metric})")
         trainer.save_model(model_save_path)
         tokenizer.save_pretrained(model_save_path)
         print(f"Model saved locally to {model_save_path}")
- 
-        # Push best model manually to HuggingFace Hub
-        model.push_to_hub(hub_repo_name, token=hf_token)
-        tokenizer.push_to_hub(hub_repo_name, token=hf_token)
-        print(f"Model pushed to HuggingFace Hub: {hub_repo_name}")
+
+        # Optionally push best model to HuggingFace Hub
+        if push_to_hub:
+            trainer.push_to_hub(
+                repo_id=hub_repo_name,
+                token=hf_token
+            )
+            print(f"Model pushed to HuggingFace Hub: {hub_repo_name}")
 
     # Test evaluation for each dataset split -----------------------------------------------------
 
@@ -221,7 +233,7 @@ for train_file in train_files:
 
     # Calculate total dataset size (train + val) for current split
     dataset_size = len(train_df) + len(val_df)
-    
+
     # Store results in a dictionary for current split
     row_result = {
         "model_split": train_file.replace(".csv", ""),
@@ -232,7 +244,7 @@ for train_file in train_files:
     for label_id, label_name in id2label.items():
 
         label_str = str(label_id)
-        
+
         # Add label-level metrics to the results dictionary
         row_result[f"precision_{label_name}"] = report[label_str]["precision"]
         row_result[f"recall_{label_name}"] = report[label_str]["recall"]
@@ -252,7 +264,7 @@ for train_file in train_files:
     del val_dataset
     torch.cuda.empty_cache()
     torch.cuda.synchronize()
- 
+
     # Remove temporary checkpoints
     if os.path.exists("temp_trainer"):
         shutil.rmtree("temp_trainer")
