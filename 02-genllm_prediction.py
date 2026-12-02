@@ -32,7 +32,7 @@ openai_api_key = " "
 client = OpenAI(api_key=openai_api_key)
 
 # Login to HuggingFace Hub
-hf_token = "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"
+hf_token = " "
 login(token=hf_token)
 
 # HuggingFace LLaMA pipeline
