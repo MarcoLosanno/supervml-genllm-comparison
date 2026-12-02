@@ -1,8 +1,6 @@
 # Beyond Hype: When Does Supervised Machine Learning Win Over Generative LLMs for Data Annotation?
 
-Code and results for the paper *Beyond Hype: When Does Supervised Machine Learning Win Over Generative LLMs for Data Annotation?* (manuscript under review).
-
-> This repository has been anonymised for peer review. Author information will be added after the review process.
+Data, Code and results for the paper *Beyond Hype: When Does Supervised Machine Learning Win Over Generative LLMs for Data Annotation?*
 
 ## Overview
 
