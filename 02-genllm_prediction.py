@@ -29,12 +29,11 @@ models = {
 # Define prompting strategies ("zero_shot", "few_shot")
 prompting_strategies = {"zero_shot": masclans_zero_shot, "few_shot": masclans_few_shot}
 
-# OpenAI configuration
-openai_api_key = os.getenv("OPENAI_API_KEY")
+# OpenAI configuration (openai api key is necessary)
 client = OpenAI(api_key=openai_api_key)
 
-# HuggingFace configuration
-hf_token = os.getenv("HF_TOKEN")
+# HuggingFace configuration (hugging face token is necessary)
+hf_token = "HF_TOKEN"
 
 # Initialize HuggingFace models
 llama_pipe = None
