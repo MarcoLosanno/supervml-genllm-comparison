@@ -30,7 +30,7 @@ models = {
 prompting_strategies = {"zero_shot": masclans_zero_shot, "few_shot": masclans_few_shot}
 
 # OpenAI configuration (openai api key is necessary)
-client = OpenAI(api_key=openai_api_key)
+client = OpenAI(api_key= "openai_api_key")
 
 # HuggingFace configuration (hugging face token is necessary)
 hf_token = "HF_TOKEN"
