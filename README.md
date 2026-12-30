@@ -1,16 +1,14 @@
-# Beyond Hype: When Does Supervised Machine Learning Win Over Generative LLMs for Data Annotation?
+# Supervised Machine Learning or Generative LLMs? Data Annotation in Innovation and Technology Management Research
 
-Data, Code and results for the paper *Beyond Hype: When Does Supervised Machine Learning Win Over Generative LLMs for Data Annotation?*
+Data, code and results for the paper *Supervised Machine Learning or Generative LLMs? Data Annotation in Innovation and Technology Management Research*.
 
 ## Overview
 
-Large Language Models (LLMs) are increasingly used in technology management research to annotate textual data and operationalise theoretical constructs. This repository contains the code used to compare **fine-tuned supervised models** with **generative LLMs** (zero-shot and few-shot prompting) on four theory-driven annotation tasks, and to test how the characteristics of the annotated training data affect the performance of supervised models relative to generative LLMs.
+Large Language Models (LLMs) are increasingly used in Innovation and Technology Management research to annotate textual data and operationalise theoretical constructs. This repository contains the data and code used to compare **fine-tuned supervised models** with **generative LLMs** (seven prompting strategies) on four theory-driven annotation tasks, and to test how the quantity, textual diversity and class balance of the annotated training data affect the performance of supervised models relative to generative LLMs.
 
-The study addresses three research questions:
+The study addresses the following research question:
 
-- **RQ1.** How much annotated training data do supervised machine learning models require to match or outperform generative LLMs in theory-driven text annotation?
-- **RQ2.** How does the textual diversity of training data influence the performance of supervised machine learning models relative to generative LLMs?
-- **RQ3.** How does the class balance of training data influence the performance of supervised machine learning models relative to generative LLMs?
+> **RQ.** Under which training data conditions, in terms of quantity, textual diversity, and class balance, do supervised machine learning models outperform generative LLMs in theory-driven data annotation?
 
 ## Datasets
 
@@ -30,14 +28,14 @@ If you use these data, please also cite the original studies.
 | Approach | Strategy | Models |
 |---|---|---|
 | Supervised ML | Fine-tuning | Longformer-base, BigBird-base |
-| Generative LLMs | Zero-shot and few-shot prompting | GPT-4o, GPT-4o mini, Llama 3.1 (8B-Instruct) |
+| Generative LLMs | Zero-shot, few-shot, chain-of-thought (CoT), role-based, self-consistency, tree-of-thought (ToT) and reflection on search trees (RoT) prompting | GPT-4o, GPT-4o mini, Llama 3.1 (8B-Instruct) |
 
 ## Experiments
 
-1. **Baseline**: supervised models fine-tuned on the full training set vs. the six generative configurations.
-2. **Data quantity (RQ1)**: training subsets from 10% to 100% of the training set (step 10%), 10 random samples each.
-3. **Data diversity (RQ2)**: 10 overlapping windows of 500 observations along the TF-IDF cosine-dissimilarity distribution, 10 random samples each.
-4. **Class balance (RQ3)**: 9 class ratios from 10:90 to 90:10 at fixed training size, 10 random samples each.
+1. **Baseline**: supervised models fine-tuned on the full training set vs. the 21 generative configurations (3 LLMs × 7 prompting strategies).
+2. **Data quantity**: training subsets from 10% to 100% of the training set (step 10%), 10 random samples each.
+3. **Data diversity**: 10 overlapping windows of 500 observations along the TF-IDF cosine-dissimilarity distribution, 10 random samples each.
+4. **Class balance**: 9 class ratios from 10:90 to 90:10 at fixed training size, 10 random samples each.
 
 All models are evaluated on the same held-out test set using weighted precision, recall and F1-score.
 
@@ -46,8 +44,8 @@ All models are evaluated on the same held-out test set using weighted precision,
 ```
 .
 ├── 01-supervml_finetuning.py     # Fine-tuning and evaluation of the supervised models
-├── 02-genllm_prediction.py       # Zero-shot and few-shot annotation with generative LLMs
-├── prompts.py                    # Prompts used for each dataset (also in Appendix A of the paper)
+├── 02-genllm_prediction.py       # Annotation with generative LLMs (seven prompting strategies)
+├── prompts.py                    # Prompts used for each dataset and strategy (also in Appendix A of the paper)
 ├── requirements.txt
 └── data
     ├── input                     # Train/test splits of the four datasets
@@ -56,13 +54,13 @@ All models are evaluated on the same held-out test set using weighted precision,
     │   ├── <dataset>_datasets_train-diversity-groups  # e.g. carlson_w01_01_train.csv (window 1, sample 01)
     │   └── <dataset>_datasets_train-classratio        # e.g. carlson_class1-10_class0-90_01_train.csv (10:90, sample 01)
     └── output
-        ├── test_genllm_results            # Baseline: generative LLMs (zero-/few-shot)
-        ├── test_quantity_results          # Experiment 1: data quantity
-        ├── test_diversity-groups_results  # Experiment 2: data diversity
-        └── test_classratio_results        # Experiment 3: class balance
+        ├── performance_summary_table.xlsx  # Baseline: all supervised and generative configurations (Table 3)
+        ├── quantity_graph.png              # Experiment 1: data quantity (Figure 1)
+        ├── div_groups_graph.png            # Experiment 2: data diversity (Figure 2)
+        └── classratio_graph.png            # Experiment 3: class balance (Figure 3)
 ```
 
-Result files are named `<dataset>_test_<experiment>_results_<model>.xlsx`.
+The files in `data/output/` are the results reported in the paper. The summary table contains weighted precision, recall and F1-score for each model and dataset. In the figures, boxplots show the F1-score of the supervised models across the 10 random samples, and the dashed line marks the best generative configuration for each dataset.
 
 ## Installation
 
@@ -80,12 +78,11 @@ Running the GPT-4o models requires an OpenAI API key. Running Llama 3.1 (8B-Inst
 
 ## Usage
 
-```bash
-# Supervised models: fine-tuning on the experimental training subsets and evaluation on the test set
-python 01-supervml_finetuning.py
+The scripts are not meant to be run as they are: each one handles one configuration at a time and must first be adapted in the configuration section at the top of the file.
 
-# Generative LLMs: zero-shot and few-shot annotation of the test set
-python 02-genllm_prediction.py
-```
+- `01-supervml_finetuning.py` fine-tunes a supervised model on the training subsets of one experiment and evaluates it on the test set. Set the folder with the training subsets, the test set, the model, the hyperparameters and the output file.
+- `02-genllm_prediction.py` annotates the test set of one dataset with the generative LLMs. Set the test set, the prompts of the corresponding dataset (from `prompts.py`), the models, the OpenAI API key and Hugging Face token, and the output file.
+
+The output folder must exist before running the scripts.
 
 The training and validation subsets used in the three experiments are provided in `data/wip/`. They were generated with fixed random seeds, and each `_train.csv` file has a matching `_val.csv` file obtained with an 80:20 split. Using these files reproduces the experiments on exactly the same subsets reported in the paper.
