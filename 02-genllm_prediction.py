@@ -9,15 +9,15 @@ from huggingface_hub import login
 from transformers import pipeline
 import torch
 
-from prompts import miric_zero_shot, miric_few_shot, carlson_zero_shot, carlson_few_shot, harrison_zero_shot, harrison_few_shot, masclans_zero_shot, masclans_few_shot
+from prompts import miric_zero_shot, miric_few_shot, miric_cot, miric_role_based, miric_self_consistency, miric_tot, miric_rot, carlson_zero_shot, carlson_few_shot, carlson_cot, carlson_role_based, carlson_self_consistency, carlson_tot, carlson_rot, harrison_zero_shot, harrison_few_shot, harrison_cot, harrison_role_based, harrison_self_consistency, harrison_tot, harrison_rot, masclans_zero_shot, masclans_few_shot, masclans_cot, masclans_role_based, masclans_self_consistency, masclans_tot, masclans_rot
 
 # Configuration setup -----------------------------------------------------
 
 # Define test set file
-test_file = "data/input/masclans_test.csv"
+test_file = "data/input/harrison_test.csv"
 
 # Define final test results file
-output_file = "data/output/test_genllm_results/masclans_genllm_test_zf-results.xlsx"
+output_file = "data/output/test_genllm_results/harrison_genllm_test_results.xlsx"
 
 # Define models and their providers
 models = {
@@ -26,8 +26,8 @@ models = {
     "meta-llama/Llama-3.1-8B-Instruct": "huggingface"
 }
 
-# Define prompting strategies ("zero_shot", "few_shot")
-prompting_strategies = {"zero_shot": masclans_zero_shot, "few_shot": masclans_few_shot}
+# Define prompting strategies ("zero_shot", "few_shot", "cot", "role_based", "self_consistency", "tot", "rot")
+prompting_strategies = {"zero_shot": harrison_zero_shot, "few_shot": harrison_few_shot, "cot": harrison_cot, "role_based": harrison_role_based, "self_consistency": harrison_self_consistency, "tot": harrison_tot, "rot": harrison_rot}
 
 # OpenAI configuration (openai api key is necessary)
 client = OpenAI(api_key= "openai_api_key")
@@ -120,7 +120,7 @@ def classify_text(text, model, prompt_template):
 # Initialize a list to store results for all model + prompt strategy combinations
 all_results = []
 
-# Iterate over each model defined in the `models` list and each prompting strategy defined in the `prompting_strategies` list
+# Iterate over each model defined in the models list and each prompting strategy defined in the prompting_strategies list
 for model in models:
     for strategy_name, strategy in prompting_strategies.items():
 
@@ -172,4 +172,3 @@ results_df = pd.DataFrame(all_results)
 
 # Save results to Excel file
 results_df.to_excel(output_file, index=False)
-
