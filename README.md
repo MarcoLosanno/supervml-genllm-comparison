@@ -1,4 +1,4 @@
-# Supervised Machine Learning or Generative LLMs? Data Annotation in Innovation and Technology Management Research
+# Supervised Machine Learning or Generative LLMs? Data Annotation in Innovation and Technology Management
 
 Data, code and results for the paper *Supervised Machine Learning or Generative LLMs? Data Annotation in Innovation and Technology Management Research*.
 
